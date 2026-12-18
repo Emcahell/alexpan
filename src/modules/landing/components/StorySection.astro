@@ -1,0 +1,131 @@
+---
+import { BAKERY_CONFIG } from "../../../data/bakery";
+
+/**
+ * Sección Editorial en Verde Pino Navideño.
+ * Mantiene el marco ovalado vertical central, historia a la izquierda y cita + detalle a la derecha.
+ */
+---
+
+<section
+    id="tradicion"
+    class="relative overflow-hidden bg-[#1b3b2b] py-20 text-[#ebebeb] sm:py-24 lg:py-28"
+>
+    <div
+        aria-hidden="true"
+        class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(212,163,89,0.08),transparent_45%),radial-gradient(circle_at_80%_80%,rgba(143,29,34,0.18),transparent_50%)]"
+    />
+
+    <div class="relative mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
+        <div class="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-10">
+            {/* Columna Izquierda: Titular y CTA */}
+            <div data-reveal class="text-center lg:col-span-4 lg:text-left">
+                <span class="inline-block rounded-br-lg rounded-tl-lg border border-[#d4a359]/40 bg-[#12291d] px-3.5 py-2 text-xs font-semibold tracking-widest text-[#d4a359] uppercase">
+                    {BAKERY_CONFIG.qualityBadge} ·{" "}
+                    {BAKERY_CONFIG.seasonAvailability}
+                </span>
+
+                <h2 class="mt-4 font-serif text-4xl leading-[1.08] font-semibold text-[#ebebeb] sm:text-5xl">
+                    {BAKERY_CONFIG.traditionTagline}
+                </h2>
+
+                <p class="mt-5 text-sm leading-relaxed text-[#d6cfc7] sm:text-base">
+                    En{" "}
+                    <strong class="font-semibold text-[#ebebeb]">
+                        {BAKERY_CONFIG.brandName}
+                    </strong>{" "}
+                    preparamos cada
+                    <strong class="font-semibold text-[#ebebeb]">
+                        {" "}
+                        Pan de Jamón
+                    </strong>{" "}
+                    y cada dulce navideño como en casa: masa suave recién
+                    horneada, relleno generoso y ese toque cálido de diciembre.{" "}
+                    <span class="italic text-[#d4a359]">
+                        {BAKERY_CONFIG.motto}.
+                    </span>
+                </p>
+
+                <div class="mt-7 flex flex-wrap items-center justify-center gap-3 lg:justify-start">
+                    <a
+                        href="#menu"
+                        class="inline-flex items-center gap-2 rounded-full bg-[#b5282e] px-7 py-3.5 text-sm font-bold tracking-wide text-[#ebebeb] uppercase shadow-lg transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#8f1d22]"
+                    >
+                        <span>{BAKERY_CONFIG.ctaHeadline}</span>
+                        <svg
+                            viewBox="0 0 24 24"
+                            class="h-4 w-4"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2.2"
+                        >
+                            <path
+                                d="M5 12h14M13 6l6 6-6 6"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                            />
+                        </svg>
+                    </a>
+                </div>
+            </div>
+
+            {/* Columna Central: Óvalo Vertical Protagonista */}
+            <div data-reveal class="flex justify-center lg:col-span-4">
+                <div class="relative aspect-[3/4] w-full max-w-[310px] overflow-hidden rounded-full border-2 border-[#d4a359]/35 bg-[#12291d] shadow-[0_28px_65px_rgba(0,0,0,0.45)] sm:max-w-[340px]">
+                    <img
+                        src="/images/pan-de-jamon-main.jpeg"
+                        alt="Pan de Jamón artesanal de Alex Pan"
+                        class="h-full w-full object-cover transition-transform duration-700 hover:scale-105"
+                        loading="lazy"
+                    />
+                </div>
+            </div>
+
+            {/* Columna Derecha: Cita Editorial + Tarjeta de Información */}
+            <div
+                data-reveal
+                class="flex flex-col items-center text-center lg:col-span-4 lg:items-start lg:text-left"
+            >
+                <span
+                    aria-hidden="true"
+                    class="font-serif text-6xl leading-none font-bold text-[#d4a359] select-none"
+                >
+                    &ldquo;
+                </span>
+
+                <blockquote class="-mt-3 text-sm leading-relaxed text-[#ebebeb]/90 sm:text-base">
+                    Cada rebanada tiene el equilibrio perfecto entre jamón
+                    ahumado, tocineta, aceitunas y pasas.{" "}
+                    <strong class="font-semibold text-[#d4a359]">
+                        {BAKERY_CONFIG.heroHeadline}
+                    </strong>
+                    , y lo llevamos directo a tu mesa en San Felipe.
+                </blockquote>
+
+                {/* Tarjeta inferior derecha */}
+                <div class="mt-7 w-full max-w-sm overflow-hidden rounded-2xl border border-[#ebebeb]/15 bg-[#12291d] p-4 shadow-xl">
+                    <div class="flex items-center gap-4">
+                        <img
+                            src="/images/pan-de-jamon-3.jpeg"
+                            alt="Pan de Jamón al mayor en San Felipe"
+                            class="h-20 w-24 shrink-0 rounded-xl object-cover"
+                            loading="lazy"
+                        />
+                        <div class="text-left">
+                            <p class="text-[11px] font-semibold tracking-wider text-[#d4a359] uppercase">
+                                Tarifas Especiales
+                            </p>
+                            <p class="mt-0.5 font-serif text-lg font-semibold text-[#ebebeb]">
+                                {BAKERY_CONFIG.pricingSummary.unit} ·{" "}
+                                {BAKERY_CONFIG.pricingSummary.wholesale}
+                            </p>
+                            <p class="mt-1 text-xs text-[#d6cfc7]">
+                                {BAKERY_CONFIG.locationTag}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

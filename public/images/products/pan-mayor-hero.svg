@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" fill="none">
+  <defs>
+    <radialGradient id="bg2" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#224432"/>
+      <stop offset="100%" stop-color="#0f2218"/>
+    </radialGradient>
+    <linearGradient id="crust2" x1="160" y1="220" x2="640" y2="560" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ebb464"/>
+      <stop offset="55%" stop-color="#c6782d"/>
+      <stop offset="100%" stop-color="#874212"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="800" fill="url(#bg2)"/>
+  <circle cx="400" cy="400" r="290" stroke="#d4a359" stroke-opacity="0.22" stroke-width="2" stroke-dasharray="8 10"/>
+  <!-- Tres panes apilados representando pedidos al mayor -->
+  <g transform="translate(0, -70) rotate(-6 400 350)">
+    <rect x="190" y="255" width="420" height="115" rx="57" fill="url(#crust2)"/>
+    <path d="M260 265 L280 355 M350 260 L370 360 M440 260 L460 360 M530 265 L550 355" stroke="#7d3a0e" stroke-width="8" stroke-linecap="round" opacity="0.55"/>
+  </g>
+  <g transform="translate(0, 35) rotate(4 400 410)">
+    <rect x="170" y="340" width="460" height="125" rx="62" fill="url(#crust2)"/>
+    <path d="M245 350 L265 450 M340 345 L360 455 M435 345 L455 455 M530 350 L550 450" stroke="#7d3a0e" stroke-width="8" stroke-linecap="round" opacity="0.55"/>
+  </g>
+  <g transform="translate(0, 145) rotate(-3 400 480)">
+    <rect x="195" y="425" width="410" height="115" rx="57" fill="url(#crust2)"/>
+    <path d="M270 435 L290 525 M360 432 L380 530 M450 432 L470 530 M535 435 L555 525" stroke="#7d3a0e" stroke-width="8" stroke-linecap="round" opacity="0.55"/>
+  </g>
+  <!-- Sello Mayor -->
+  <circle cx="595" cy="215" r="56" fill="#8f1d22" stroke="#ebebeb" stroke-width="3"/>
+  <text x="595" y="210" text-anchor="middle" fill="#ebebeb" font-family="sans-serif" font-weight="700" font-size="22">5+ U</text>
+  <text x="595" y="234" text-anchor="middle" fill="#d4a359" font-family="sans-serif" font-weight="700" font-size="16">M: $5</text>
+  <text x="400" y="695" text-anchor="middle" fill="#ebebeb" fill-opacity="0.78" font-family="Georgia, serif" font-size="24" letter-spacing="4">PEDIDOS AL MAYOR</text>
+  <text x="400" y="728" text-anchor="middle" fill="#d4a359" fill-opacity="0.82" font-family="sans-serif" font-size="14" letter-spacing="2">ESPACIO PARA TU FOTO REAL</text>
+</svg>

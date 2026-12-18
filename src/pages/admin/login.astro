@@ -1,0 +1,10 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import { LoginForm } from "../../modules/admin/components/LoginForm";
+---
+
+<Layout title="Admin Login | Alex Pan">
+  <main class="flex min-h-screen items-center justify-center bg-[#ebebeb] px-5 py-12">
+    <LoginForm client:load />
+  </main>
+</Layout>

@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" fill="none">
+  <defs>
+    <radialGradient id="bg1" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#3a1612"/>
+      <stop offset="65%" stop-color="#1e0b09"/>
+      <stop offset="100%" stop-color="#120605"/>
+    </radialGradient>
+    <linearGradient id="crust1" x1="120" y1="290" x2="680" y2="510" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#e5a755"/>
+      <stop offset="50%" stop-color="#c6782d"/>
+      <stop offset="100%" stop-color="#8b4614"/>
+    </linearGradient>
+    <radialGradient id="glow1" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#d4a359" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#d4a359" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="800" fill="url(#bg1)"/>
+  <circle cx="400" cy="400" r="320" fill="url(#glow1)"/>
+  <!-- Plato artesanal -->
+  <ellipse cx="400" cy="435" rx="285" ry="165" fill="#2b211c" stroke="#d4a359" stroke-opacity="0.35" stroke-width="3"/>
+  <ellipse cx="400" cy="430" rx="250" ry="138" fill="#1b1512"/>
+  <!-- Cuerpo del Pan de Jamón -->
+  <g transform="rotate(-10 400 400)">
+    <rect x="145" y="315" width="510" height="175" rx="86" fill="url(#crust1)"/>
+    <!-- Cortes dorados superiores -->
+    <path d="M225 322 C245 360, 260 395, 245 450" stroke="#7a3b10" stroke-width="10" stroke-linecap="round" opacity="0.65"/>
+    <path d="M315 318 C335 358, 350 395, 335 455" stroke="#7a3b10" stroke-width="10" stroke-linecap="round" opacity="0.65"/>
+    <path d="M405 318 C425 358, 440 395, 425 455" stroke="#7a3b10" stroke-width="10" stroke-linecap="round" opacity="0.65"/>
+    <path d="M495 320 C515 358, 530 395, 515 452" stroke="#7a3b10" stroke-width="10" stroke-linecap="round" opacity="0.65"/>
+    <!-- Espiral de relleno visible en rebanada frontal -->
+    <ellipse cx="605" cy="402" rx="48" ry="82" fill="#f3d6a2" stroke="#a65a1f" stroke-width="8"/>
+    <path d="M605 340 C635 355, 635 430, 600 450 C575 462, 565 405, 588 378 C608 358, 625 390, 605 415" stroke="#c84b4b" stroke-width="14" stroke-linecap="round" fill="none"/>
+    <circle cx="595" cy="390" r="8" fill="#5e7f3a"/>
+    <circle cx="615" cy="422" r="7" fill="#3b2318"/>
+    <circle cx="585" cy="425" r="6" fill="#c94b4b"/>
+    <!-- Brillo de huevo/almíbar -->
+    <path d="M195 345 Q390 322 545 345" stroke="#ffe1a8" stroke-width="7" stroke-linecap="round" opacity="0.45"/>
+  </g>
+  <!-- Ramita de pino y frutos rojos -->
+  <path d="M170 540 C220 520, 260 525, 305 545" stroke="#2d6346" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="235" cy="530" r="10" fill="#b5282e"/>
+  <circle cx="255" cy="542" r="9" fill="#8f1d22"/>
+  <circle cx="222" cy="546" r="8" fill="#b5282e"/>
+  <!-- Texto guía discreto -->
+  <text x="400" y="695" text-anchor="middle" fill="#ebebeb" fill-opacity="0.72" font-family="Georgia, serif" font-size="24" letter-spacing="4">PAN DE JAMÓN ARTESANAL</text>
+  <text x="400" y="728" text-anchor="middle" fill="#d4a359" fill-opacity="0.8" font-family="sans-serif" font-size="14" letter-spacing="2">ESPACIO PARA TU FOTO REAL</text>
+</svg>

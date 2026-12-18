@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 700" fill="none">
+  <rect width="700" height="700" fill="#6e1317"/>
+  <rect x="175" y="215" width="350" height="240" rx="28" fill="#f3ede6" stroke="#d4a359" stroke-width="5"/>
+  <path d="M175 335 L525 335 M350 215 L350 455" stroke="#1b3b2b" stroke-width="24"/>
+  <circle cx="350" cy="335" r="34" fill="#d4a359"/>
+  <text x="350" y="615" text-anchor="middle" fill="#ebebeb" fill-opacity="0.82" font-family="Georgia, serif" font-size="22" letter-spacing="3">ENTREGAS SAN FELIPE · FOTO 6</text>
+</svg>

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" fill="none">
+  <defs>
+    <radialGradient id="bg5" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#2a4a37"/>
+      <stop offset="100%" stop-color="#12241a"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="800" fill="url(#bg5)"/>
+  <!-- Frasco de dulce de lechosa -->
+  <rect x="275" y="245" width="250" height="295" rx="42" fill="#f7f1e6" fill-opacity="0.2" stroke="#ebebeb" stroke-opacity="0.55" stroke-width="5"/>
+  <rect x="290" y="305" width="220" height="220" rx="28" fill="#c77a2b" fill-opacity="0.85"/>
+  <!-- Tapa festiva roja -->
+  <rect x="260" y="210" width="280" height="50" rx="14" fill="#8f1d22" stroke="#d4a359" stroke-width="3"/>
+  <!-- Láminas de lechosa en almíbar -->
+  <ellipse cx="360" cy="390" rx="45" ry="20" transform="rotate(-18 360 390)" fill="#e8a449"/>
+  <ellipse cx="430" cy="435" rx="50" ry="22" transform="rotate(14 430 435)" fill="#df9032"/>
+  <ellipse cx="375" cy="468" rx="42" ry="18" transform="rotate(-8 375 468)" fill="#f0b660"/>
+  <circle cx="445" cy="365" r="7" fill="#3a2016"/>
+  <circle cx="340" cy="430" r="6" fill="#3a2016"/>
+  <text x="400" y="695" text-anchor="middle" fill="#ebebeb" fill-opacity="0.78" font-family="Georgia, serif" font-size="24" letter-spacing="4">DULCE DE LECHOSA</text>
+  <text x="400" y="728" text-anchor="middle" fill="#d4a359" fill-opacity="0.82" font-family="sans-serif" font-size="14" letter-spacing="2">ESPACIO PARA TU FOTO REAL</text>
+</svg>

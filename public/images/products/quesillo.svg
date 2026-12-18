@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" fill="none">
+  <defs>
+    <radialGradient id="bg4" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#332316"/>
+      <stop offset="100%" stop-color="#17100a"/>
+    </radialGradient>
+    <linearGradient id="caramel" x1="250" y1="260" x2="550" y2="490" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f6cc6d"/>
+      <stop offset="100%" stop-color="#dd9936"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="800" fill="url(#bg4)"/>
+  <ellipse cx="400" cy="515" rx="220" ry="62" fill="#ebebeb" fill-opacity="0.92"/>
+  <path d="M265 340 L245 480 C245 510, 555 510, 555 480 L535 340 Z" fill="url(#caramel)"/>
+  <ellipse cx="400" cy="340" rx="135" ry="42" fill="#8b3b12"/>
+  <path d="M280 355 C300 390, 325 360, 345 405 C365 445, 395 365, 425 400 C455 430, 480 365, 520 355" fill="#7a2f0c" opacity="0.85"/>
+  <circle cx="400" cy="325" r="14" fill="#b5282e"/>
+  <text x="400" y="695" text-anchor="middle" fill="#ebebeb" fill-opacity="0.78" font-family="Georgia, serif" font-size="24" letter-spacing="4">QUESILLO ARTESANAL</text>
+  <text x="400" y="728" text-anchor="middle" fill="#d4a359" fill-opacity="0.82" font-family="sans-serif" font-size="14" letter-spacing="2">ESPACIO PARA TU FOTO REAL</text>
+</svg>

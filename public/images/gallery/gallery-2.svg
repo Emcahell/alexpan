@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 700" fill="none">
+  <rect width="700" height="700" fill="#1b3b2b"/>
+  <circle cx="350" cy="330" r="190" fill="#f3d6a2" stroke="#b66b27" stroke-width="24"/>
+  <path d="M350 185 C430 215, 445 395, 350 445 C265 480, 235 320, 305 260 C355 220, 415 280, 360 345" stroke="#c84b4b" stroke-width="28" stroke-linecap="round" fill="none"/>
+  <circle cx="315" cy="300" r="18" fill="#5e7f3a"/>
+  <circle cx="395" cy="370" r="16" fill="#3b2318"/>
+  <circle cx="320" cy="395" r="14" fill="#c94b4b"/>
+  <text x="350" y="625" text-anchor="middle" fill="#ebebeb" fill-opacity="0.78" font-family="Georgia, serif" font-size="22" letter-spacing="3">RELLENO GENEROSO · FOTO 2</text>
+</svg>

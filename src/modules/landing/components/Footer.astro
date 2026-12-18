@@ -1,0 +1,125 @@
+---
+import { BAKERY_CONFIG } from "../../../data/bakery";
+import logo from "../../../../public/images/isologo-alexpan.png";
+---
+
+<footer class="border-t border-[#d8d4ce] bg-white text-[#1d1b18]">
+    <div class="mx-auto max-w-7xl px-5 py-14 sm:px-8 lg:px-12 lg:py-16">
+        <div class="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-12">
+            {/* Columna 1: Marca */}
+            <div class="lg:col-span-4">
+                <a href="#inicio" class="inline-flex items-center gap-2.5">
+                    <img
+                        src={logo.src}
+                        alt="Logo Alex Pan"
+                        class="h-20 w-28 object-contain"
+                    />
+                </a>
+                <p class="mt-4 max-w-xs text-sm leading-relaxed text-[#5c5852]">
+                    {BAKERY_CONFIG.heroHeadline}.{" "}
+                    {BAKERY_CONFIG.traditionTagline} ·{" "}
+                    {BAKERY_CONFIG.qualityBadge} · {BAKERY_CONFIG.motto}.
+                </p>
+            </div>
+
+            {/* Columna 2: Enlaces Rápidos */}
+            <div class="lg:col-span-2">
+                <h3 class="font-sans text-sm font-bold tracking-wide text-[#1d1b18] uppercase">
+                    Enlaces
+                </h3>
+                <ul class="mt-4 space-y-2.5 text-sm text-[#5c5852]">
+                    <li>
+                        <a
+                            href="#inicio"
+                            class="transition-colors hover:text-[#8f1d22]"
+                        >
+                            Inicio
+                        </a>
+                    </li>
+                    <li>
+                        <a
+                            href="#menu"
+                            class="transition-colors hover:text-[#8f1d22]"
+                        >
+                            Menú y Precios
+                        </a>
+                    </li>
+                    <li>
+                        <a
+                            href="#tradicion"
+                            class="transition-colors hover:text-[#8f1d22]"
+                        >
+                            Nuestra Tradición
+                        </a>
+                    </li>
+                    <li>
+                        <a
+                            href="#galeria"
+                            class="transition-colors hover:text-[#8f1d22]"
+                        >
+                            Galería
+                        </a>
+                    </li>
+                    <li>
+                        <a
+                            href="/admin/login"
+                            class="transition-colors hover:text-[#1b3b2b]"
+                        >
+                            Acceso Admin
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            {/* Columna 3: Información de Contacto */}
+            <div class="lg:col-span-3">
+                <h3 class="font-sans text-sm font-bold tracking-wide text-[#1d1b18] uppercase">
+                    Contacto y Entregas
+                </h3>
+                <ul class="mt-4 space-y-2.5 text-sm text-[#5c5852]">
+                    <li class="font-medium text-[#1d1b18]">
+                        {BAKERY_CONFIG.locationTag}
+                    </li>
+                    <li>{BAKERY_CONFIG.seasonAvailability}</li>
+                    {BAKERY_CONFIG.phones.map((phone) => (
+                        <li>
+                            <a
+                                href={`tel:${phone.display.replace(/-/g, "")}`}
+                                class="font-semibold text-[#8f1d22] transition-colors hover:text-[#1b3b2b]"
+                            >
+                                {phone.display}
+                            </a>
+                        </li>
+                    ))}
+                </ul>
+            </div>
+
+            {/* Columna 4: Pedido directo */}
+            <div class="lg:col-span-3">
+                <h3 class="font-sans text-sm font-bold tracking-wide text-[#1d1b18] uppercase">
+                    Haz tu pedido
+                </h3>
+                <p class="mt-4 text-xs leading-relaxed text-[#5c5852]">
+                    Pan de Jamón {BAKERY_CONFIG.pricingSummary.unit} ·{" "}
+                    {BAKERY_CONFIG.pricingSummary.wholesale}.
+                </p>
+                <div class="mt-4 flex flex-col gap-2.5">
+                    <a
+                        href="#menu"
+                        class="inline-flex items-center justify-center rounded-full bg-[#8f1d22] px-6 py-3 text-xs font-bold tracking-wide text-[#ebebeb] uppercase shadow-sm transition-all hover:bg-[#6e1317]"
+                    >
+                        {BAKERY_CONFIG.ctaHeadline}
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-12 flex flex-col items-center justify-between gap-3 border-t border-[#ebebeb] pt-6 text-xs text-[#5c5852] sm:flex-row">
+            <p>
+                &copy; 2026 {BAKERY_CONFIG.brandName} · Panadería Navideña
+                Artesanal.
+            </p>
+            <p>{BAKERY_CONFIG.locationTag}</p>
+        </div>
+    </div>
+</footer>

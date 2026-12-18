@@ -1,0 +1,56 @@
+---
+import { BAKERY_CONFIG } from "../../../data/bakery";
+import { GALLERY_ITEMS } from "../../../data/gallery";
+---
+
+<section id="galeria" class="bg-[#ebebeb] pb-20 pt-8 text-[#1d1b18] sm:pb-24">
+    <div class="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
+        <div data-reveal class="mx-auto max-w-2xl text-center">
+            <span class="inline-block rounded-br-lg rounded-tl-lg bg-[#1b3b2b]/10 px-4 py-1 text-xs font-bold tracking-widest text-[#1b3b2b] uppercase">
+                {BAKERY_CONFIG.motto}
+            </span>
+            <h2 class="mt-3 font-serif text-4xl font-semibold tracking-tight text-[#1d1b18] sm:text-5xl">
+                Nuestra Galería de productos
+            </h2>
+            <p class="mt-3 text-sm leading-relaxed text-[#5c5852] sm:text-base">
+                Cada horneado refleja dedicación y {BAKERY_CONFIG.qualityBadge}.
+                Conoce de cerca nuestros panes y dulces de temporada.
+            </p>
+        </div>
+
+        <div class="mt-11 columns-2 gap-4 space-y-4 md:columns-3 md:gap-6 md:space-y-6">
+            {GALLERY_ITEMS.map((item) => {
+                const aspectClass =
+                    item.aspect === "tall"
+                        ? "aspect-[3/4]"
+                        : item.aspect === "wide"
+                          ? "aspect-[4/3]"
+                          : "aspect-square";
+
+                return (
+                    <figure
+                        data-reveal
+                        class="group relative break-inside-avoid overflow-hidden rounded-2xl border border-[#d8d4ce]/70 bg-white shadow-sm transition-all duration-300 hover:shadow-xl"
+                    >
+                        <div class={`w-full overflow-hidden ${aspectClass}`}>
+                            <img
+                                src={item.image}
+                                alt={item.imageAlt}
+                                loading="lazy"
+                                class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                            />
+                        </div>
+                        <figcaption class="bg-white/95 px-4 py-3">
+                            <p class="font-serif text-lg font-semibold text-[#1d1b18]">
+                                {item.title}
+                            </p>
+                            <p class="mt-0.5 text-xs text-[#5c5852]">
+                                {item.caption}
+                            </p>
+                        </figcaption>
+                    </figure>
+                );
+            })}
+        </div>
+    </div>
+</section>

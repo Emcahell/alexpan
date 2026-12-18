@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 650 850" fill="none">
+  <rect width="650" height="850" fill="#4e161a"/>
+  <ellipse cx="325" cy="540" rx="185" ry="50" fill="#ebebeb" fill-opacity="0.9"/>
+  <rect x="195" y="345" width="260" height="190" rx="28" fill="#3a2016"/>
+  <path d="M195 345 C235 315, 415 315, 455 345 C455 385, 395 405, 365 375 C335 350, 310 410, 280 390 C250 370, 220 395, 195 365 Z" fill="#f3ede6"/>
+  <circle cx="325" cy="318" r="18" fill="#b5282e"/>
+  <text x="325" y="760" text-anchor="middle" fill="#ebebeb" fill-opacity="0.78" font-family="Georgia, serif" font-size="22" letter-spacing="3">TORTA NEGRA · FOTO 3</text>
+</svg>
