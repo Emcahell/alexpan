@@ -28,6 +28,7 @@ export const CartWidget: React.FC<CartWidgetProps> = ({
   const [showForm, setShowForm] = useState(false);
   const [customerName, setCustomerName] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
+  const [phoneTouched, setPhoneTouched] = useState(false);
   const [formError, setFormError] = useState("");
   const [floatTop, setFloatTop] = useState(96);
   const [floatTopLoaded, setFloatTopLoaded] = useState(false);
@@ -109,6 +110,9 @@ export const CartWidget: React.FC<CartWidgetProps> = ({
     setIsDragging(false);
   };
 
+  const isPhoneValid = /^\d{11}$/.test(customerPhone);
+  const showPhoneError = phoneTouched && !isPhoneValid;
+
   const totalItems = items.reduce((sum, item) => sum + item.quantity, 0);
   const total = items.reduce(
     (sum, item) => sum + item.unitPrice * item.quantity,
@@ -133,14 +137,16 @@ export const CartWidget: React.FC<CartWidgetProps> = ({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const name = customerName.trim();
-    const phone = customerPhone.trim();
+    // El campo solo acepta dígitos; se normaliza de nuevo por seguridad.
+    const phone = customerPhone.replace(/\D/g, "");
 
     if (!name) {
       setFormError("Escribe tu nombre.");
       return;
     }
-    if (phone.replace(/\D/g, "").length < 7) {
-      setFormError("Escribe un número de teléfono válido.");
+    if (!/^\d{11}$/.test(phone)) {
+      setPhoneTouched(true);
+      setFormError("");
       return;
     }
 
@@ -177,6 +183,7 @@ export const CartWidget: React.FC<CartWidgetProps> = ({
     // El pedido ya se envió por WhatsApp: vaciar el carrito.
     setCustomerName("");
     setCustomerPhone("");
+    setPhoneTouched(false);
     setShowForm(false);
     setIsOpen(false);
     onClear();
@@ -362,12 +369,44 @@ export const CartWidget: React.FC<CartWidgetProps> = ({
                   Teléfono
                   <input
                     type="tel"
+                    inputMode="numeric"
                     value={customerPhone}
-                    onChange={(e) => setCustomerPhone(e.target.value)}
-                    placeholder="Ej: 0412-1234567"
+                    onChange={(e) =>
+                      setCustomerPhone(
+                        e.target.value.replace(/\D/g, "").slice(0, 11),
+                      )
+                    }
+                    onBlur={() => {
+                      if (customerPhone.length > 0 || phoneTouched) {
+                        setPhoneTouched(true);
+                      }
+                    }}
+                    maxLength={11}
+                    placeholder="Ej: 04121234567"
+                    aria-invalid={showPhoneError}
+                    aria-describedby={
+                      showPhoneError ? "cart-phone-error" : undefined
+                    }
                     required
-                    className="rounded-xl border border-[#d8d4ce] bg-white px-3 py-2 text-sm text-[#1d1b18] placeholder:text-[#5c5852]/60 focus:border-[#1b3b2b] focus:outline-none"
+                    className={`rounded-xl border bg-white px-3 py-2 text-sm text-[#1d1b18] placeholder:text-[#5c5852]/60 focus:outline-none ${
+                      showPhoneError
+                        ? "border-[#c62828] ring-2 ring-[#c62828]/35 focus:border-[#c62828]"
+                        : "border-[#d8d4ce] focus:border-[#1b3b2b]"
+                    }`}
                   />
+                  {showPhoneError ? (
+                    <span
+                      id="cart-phone-error"
+                      className="text-[11px] font-medium text-[#c62828]"
+                    >
+                      El número de teléfono no es correcto. Escribe 11 dígitos,
+                      solo números, sin guiones ni espacios.
+                    </span>
+                  ) : (
+                    <span className="text-[11px] text-[#5c5852]/80">
+                      Solo números, 11 dígitos. Ej: 04121234567
+                    </span>
+                  )}
                 </label>
               </div>
               {formError && (
@@ -378,7 +417,8 @@ export const CartWidget: React.FC<CartWidgetProps> = ({
               <div className="mt-4 flex flex-col gap-2">
                 <button
                   type="submit"
-                  className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#1b3b2b] px-5 py-3 text-xs font-bold tracking-wide text-[#ebebeb] uppercase shadow-sm transition-all duration-300 hover:bg-[#8f1d22] active:scale-[0.99]"
+                  disabled={!isPhoneValid}
+                  className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#1b3b2b] px-5 py-3 text-xs font-bold tracking-wide text-[#ebebeb] uppercase shadow-sm transition-all duration-300 hover:bg-[#8f1d22] active:scale-[0.99] disabled:cursor-not-allowed disabled:bg-[#5c5852]/45 disabled:hover:bg-[#5c5852]/45"
                 >
                   <svg
                     viewBox="0 0 24 24"
@@ -415,7 +455,11 @@ export const CartWidget: React.FC<CartWidgetProps> = ({
             {!showForm && (
               <button
                 type="button"
-                onClick={() => setShowForm(true)}
+                onClick={() => {
+                  setPhoneTouched(false);
+                  setFormError("");
+                  setShowForm(true);
+                }}
                 className="mt-4 flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#1b3b2b] px-5 py-3 text-xs font-bold tracking-wide text-[#ebebeb] uppercase shadow-sm transition-all duration-300 hover:bg-[#8f1d22] active:scale-[0.99]"
               >
                 Pedir por WhatsApp
