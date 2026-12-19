@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { createOrder } from '../../../services/orders';
 import { buildCartWhatsAppUrl } from '../../../lib/whatsapp';
 import type { CartItem } from '../../../types/cart';
 
@@ -132,12 +133,6 @@ export const CartWidget: React.FC<CartWidgetProps> = ({
 
     setFormError('');
 
-    // El teléfono del cliente aún no se envía por WhatsApp; se guarda para uso futuro.
-    console.info('[Alex Pan · Carrito] Datos del cliente', {
-      customerName: name,
-      customerPhone: phone,
-    });
-
     const url = buildCartWhatsAppUrl({
       items: items.map((item) => ({
         name: item.name,
@@ -149,7 +144,22 @@ export const CartWidget: React.FC<CartWidgetProps> = ({
       targetPhoneE164,
     });
 
+    // Abrir WhatsApp primero (gesto directo del usuario) y guardar el pedido en Supabase en paralelo.
     window.open(url, '_blank', 'noopener,noreferrer');
+
+    void createOrder({
+      customerName: name,
+      customerPhone: phone,
+      items: items.map((item) => ({
+        productId: item.productId,
+        productName: item.name,
+        tierLabel: item.tierLabel ?? null,
+        unitPrice: item.unitPrice,
+        quantity: item.quantity,
+      })),
+      deliveryZone: 'San Felipe (entrega local)',
+      whatsappTargetNumber: targetPhoneE164,
+    });
 
     // El pedido ya se envió por WhatsApp: vaciar el carrito.
     setCustomerName('');

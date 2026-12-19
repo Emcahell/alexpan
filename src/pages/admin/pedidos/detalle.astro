@@ -1,0 +1,8 @@
+---
+import Layout from "../../../layouts/Layout.astro";
+import { OrderDetailView } from "../../../modules/admin/components/OrderDetailView";
+---
+
+<Layout title="Detalle del pedido | Alex Pan Admin">
+  <OrderDetailView client:only="react" />
+</Layout>

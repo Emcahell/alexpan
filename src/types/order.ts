@@ -1,29 +1,45 @@
-export type OrderStatus =
-  | 'pendiente'
-  | 'confirmado'
-  | 'en_preparacion'
-  | 'entregado'
-  | 'cancelado';
+export type OrderStatus = 'pendiente' | 'aceptado' | 'en_proceso' | 'hecho' | 'entregado';
 
-export interface CreateOrderInput {
+export interface OrderItemInput {
   productId: string;
   productName: string;
-  tierLabel: string;
+  tierLabel?: string | null;
   unitPrice: number;
   quantity: number;
-  totalEstimated: number;
-  customerName?: string;
-  customerPhone?: string;
-  deliveryZone: string;
-  notes?: string;
-  whatsappTargetNumber: string;
 }
 
-export interface OrderRecord extends CreateOrderInput {
+export interface CreateOrderInput {
+  customerName: string;
+  customerPhone: string;
+  items: OrderItemInput[];
+  deliveryZone?: string;
+  notes?: string;
+  whatsappTargetNumber?: string;
+}
+
+export interface OrderItem {
   id: string;
+  productId: string | null;
+  productName: string;
+  tierLabel: string | null;
+  unitPrice: number;
+  quantity: number;
+  lineTotal: number;
+  createdAt: string;
+}
+
+export interface Order {
+  id: string;
+  customerName: string;
+  customerPhone: string;
+  deliveryZone: string | null;
+  notes: string | null;
+  whatsappTargetNumber: string | null;
+  total: number;
   status: OrderStatus;
   createdAt: string;
-  source: 'landing_whatsapp';
+  updatedAt: string;
+  items: OrderItem[];
 }
 
 export interface AdminUser {
