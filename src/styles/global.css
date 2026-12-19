@@ -128,7 +128,8 @@
     .animate-reveal-delay-1,
     .animate-reveal-delay-2,
     .animate-float-gentle,
-    .animate-float-reverse {
+    .animate-float-reverse,
+    .animate-borde-carrito {
         animation: none !important;
     }
 

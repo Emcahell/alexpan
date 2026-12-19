@@ -1,5 +1,13 @@
 import { BAKERY_CONFIG } from '../data/bakery';
 
+function getDefaultWhatsAppPhone(): string {
+  const phone = BAKERY_CONFIG.phones[0]?.e164;
+  if (!phone) {
+    throw new Error('Configura al menos un número de WhatsApp para recibir pedidos.');
+  }
+  return phone;
+}
+
 export interface WhatsAppOrderParams {
   productName: string;
   tierLabel?: string;
@@ -14,7 +22,7 @@ export interface WhatsAppOrderParams {
  * Construye la URL de WhatsApp con un mensaje navideño predefinido para Alex Pan.
  */
 export function buildWhatsAppOrderUrl(params: WhatsAppOrderParams): string {
-  const phone = params.targetPhoneE164 || BAKERY_CONFIG.phones[0].e164;
+  const phone = params.targetPhoneE164 || getDefaultWhatsAppPhone();
   const qty = params.quantity ?? 1;
   const total =
     typeof params.unitPrice === 'number'
@@ -71,7 +79,7 @@ export interface WhatsAppCartOrderParams {
  * El teléfono del cliente no se envía en el mensaje (se reserva para uso futuro).
  */
 export function buildCartWhatsAppUrl(params: WhatsAppCartOrderParams): string {
-  const phone = params.targetPhoneE164 || BAKERY_CONFIG.phones[0].e164;
+  const phone = params.targetPhoneE164 || getDefaultWhatsAppPhone();
   const total = params.items.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
 
   const lines = [
@@ -95,7 +103,7 @@ export function buildCartWhatsAppUrl(params: WhatsAppCartOrderParams): string {
 
 export function buildGeneralWhatsAppUrl(
   customMessage = '¡Hola Alex Pan! Quiero hacer un pedido de Pan de Jamón / dulces navideños en San Felipe.',
-  targetPhoneE164: string = BAKERY_CONFIG.phones[0].e164,
+  targetPhoneE164: string = getDefaultWhatsAppPhone(),
 ): string {
   return `https://wa.me/${targetPhoneE164}?text=${encodeURIComponent(customMessage)}`;
 }

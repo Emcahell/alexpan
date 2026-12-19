@@ -3,8 +3,10 @@ import { BAKERY_CONFIG } from '../../../data/bakery';
 import { HERO_SLIDES } from '../../../data/heroSlides';
 import { PRODUCTS } from '../../../data/products';
 import { addProductToCart } from '../../../lib/cartStore';
+import { buildGeneralWhatsAppUrl } from '../../../lib/whatsapp';
 import logo from '../../../../public/images/isologo-alexpan.png';
 import isotipoLogo from '../../../../public/images/isotipo-alexpan.png';
+import { WhatsAppIcon } from './WhatsAppIcon';
 
 const PAN_DE_JAMON = PRODUCTS.find((product) => product.id === 'pan-jamon-tradicional')!;
 const PAN_DE_JAMON_UNIT = PAN_DE_JAMON.tiers[0];
@@ -222,9 +224,22 @@ export const HeroSection: React.FC = () => {
               </a>
               <div className="mt-1 border-t border-[#ebebeb]/15 pt-3 text-xs text-[#ebebeb]/80">
                 <p>{BAKERY_CONFIG.locationTag}</p>
-                <p className="mt-1 font-semibold text-[#d4a359]">
-                  {BAKERY_CONFIG.phones[0].display} · {BAKERY_CONFIG.phones[1].display}
-                </p>
+                <div className="mt-2 flex gap-2">
+                  {BAKERY_CONFIG.phones.map((phone) => (
+                    <a
+                      key={phone.e164}
+                      href={buildGeneralWhatsAppUrl(undefined, phone.e164)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={phone.label}
+                      title={phone.label}
+                      className="inline-flex items-center gap-1.5 rounded-full bg-[#1b3b2b] px-3 py-1.5 font-semibold text-[#ebebeb] hover:bg-[#12291d]"
+                    >
+                      <WhatsAppIcon />
+                      <span>{phone.label.replace(/^WhatsApp\s*/, '')}</span>
+                    </a>
+                  ))}
+                </div>
               </div>
             </nav>
           </div>
@@ -251,9 +266,22 @@ export const HeroSection: React.FC = () => {
           {/* Info ubicación & teléfonos arriba-derecha en desktop */}
           <div className="animate-reveal-delay-1 z-20 hidden text-right text-sm text-[#ebebeb]/85 lg:absolute lg:top-6 lg:right-0 lg:block">
             <p className="font-semibold text-[#ebebeb]">{BAKERY_CONFIG.locationTag}</p>
-            <p className="mt-1 text-xs tracking-wide text-[#d4a359]">
-              {BAKERY_CONFIG.phones[0].display} · {BAKERY_CONFIG.phones[1].display}
-            </p>
+            <div className="mt-2 flex justify-end gap-2">
+              {BAKERY_CONFIG.phones.map((phone) => (
+                <a
+                  key={phone.e164}
+                  href={buildGeneralWhatsAppUrl(undefined, phone.e164)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={phone.label}
+                  title={phone.label}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#1b3b2b] px-3 py-1.5 text-xs font-semibold text-[#ebebeb] transition-colors hover:bg-[#12291d]"
+                >
+                  <WhatsAppIcon />
+                  <span>{phone.label.replace(/^WhatsApp\s*/, '')}</span>
+                </a>
+              ))}
+            </div>
             <p className="mt-1 text-xs text-[#ebebeb]/75">{BAKERY_CONFIG.traditionTagline}</p>
           </div>
 
@@ -449,10 +477,22 @@ export const HeroSection: React.FC = () => {
                 {BAKERY_CONFIG.seasonAvailability}
               </span>
             </div>
-            <p className="text-xs text-[#ebebeb]/80">
-              WhatsApp: <span className="font-semibold text-[#ebebeb]">{BAKERY_CONFIG.phones[0].display}</span> ·{' '}
-              <span className="font-semibold text-[#ebebeb]">{BAKERY_CONFIG.phones[1].display}</span>
-            </p>
+            <div className="flex flex-wrap justify-center gap-2 lg:justify-end">
+              {BAKERY_CONFIG.phones.map((phone) => (
+                <a
+                  key={phone.e164}
+                  href={buildGeneralWhatsAppUrl(undefined, phone.e164)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={phone.label}
+                  title={phone.label}
+                  className="inline-flex items-center gap-2 rounded-full bg-[#1b3b2b] px-3 py-1.5 text-xs font-semibold text-[#ebebeb] transition-colors hover:bg-[#12291d]"
+                >
+                  <WhatsAppIcon />
+                  <span>{phone.label.replace(/^WhatsApp\s*/, '')}</span>
+                </a>
+              ))}
+            </div>
           </div>
         </div>
       </div>
