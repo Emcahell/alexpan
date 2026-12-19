@@ -1,11 +1,13 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { createOrder } from '../../../services/orders';
-import { buildCartWhatsAppUrl } from '../../../lib/whatsapp';
-import type { CartItem } from '../../../types/cart';
+import React, { useEffect, useRef, useState } from "react";
+import { createOrder } from "../../../services/orders";
+import { buildCartWhatsAppUrl } from "../../../lib/whatsapp";
+import type { CartItem } from "../../../types/cart";
 
 const FLOAT_TOP_STORAGE_KEY = "alexpan:cart-float-top";
-const FLOAT_BUTTON_SIZE = 56;
+const DRAG_HINT_STORAGE_KEY = "alexpan:cart-drag-hint-dismissed";
+const FLOAT_BUTTON_SIZE = 72;
 const FLOAT_MARGIN = 8;
+const DRAG_THRESHOLD = 10;
 
 interface CartWidgetProps {
   items: CartItem[];
@@ -33,6 +35,7 @@ export const CartWidget: React.FC<CartWidgetProps> = ({
   const [floatTop, setFloatTop] = useState(96);
   const [floatTopLoaded, setFloatTopLoaded] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
+  const [showDragHint, setShowDragHint] = useState(false);
   const dragRef = useRef<{
     startY: number;
     startTop: number;
@@ -81,21 +84,42 @@ export const CartWidget: React.FC<CartWidgetProps> = ({
     return () => window.removeEventListener("resize", onResize);
   }, []);
 
+  useEffect(() => {
+    try {
+      if (window.localStorage.getItem(DRAG_HINT_STORAGE_KEY) === "true") return;
+    } catch {
+      // The hint can still be shown when storage is unavailable.
+    }
+
+    setShowDragHint(true);
+    const timeout = window.setTimeout(() => setShowDragHint(false), 7000);
+    return () => window.clearTimeout(timeout);
+  }, []);
+
+  const dismissDragHint = () => {
+    setShowDragHint(false);
+    try {
+      window.localStorage.setItem(DRAG_HINT_STORAGE_KEY, "true");
+    } catch {
+      // The hint remains dismissible for the current page view.
+    }
+  };
+
   const handlePointerDown = (e: React.PointerEvent<HTMLButtonElement>) => {
     if (e.button !== 0 && e.pointerType === "mouse") return;
     e.currentTarget.setPointerCapture(e.pointerId);
     suppressClickRef.current = false;
     dragRef.current = { startY: e.clientY, startTop: floatTop, moved: false };
-    setIsDragging(true);
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLButtonElement>) => {
     const drag = dragRef.current;
     if (!drag) return;
     const dy = e.clientY - drag.startY;
-    if (Math.abs(dy) > 4) {
+    if (!drag.moved && Math.abs(dy) > DRAG_THRESHOLD) {
       drag.moved = true;
       suppressClickRef.current = true;
+      setIsDragging(true);
     }
     if (drag.moved) setFloatTop(clampTop(drag.startTop + dy));
   };
@@ -106,6 +130,7 @@ export const CartWidget: React.FC<CartWidgetProps> = ({
     if (e.currentTarget.hasPointerCapture(e.pointerId)) {
       e.currentTarget.releasePointerCapture(e.pointerId);
     }
+    if (drag?.moved) dismissDragHint();
   };
 
   const handlePointerCancel = () => {
@@ -167,7 +192,7 @@ export const CartWidget: React.FC<CartWidgetProps> = ({
     });
 
     // Abrir WhatsApp primero (gesto directo del usuario) y guardar el pedido en Supabase en paralelo.
-    window.open(url, '_blank', 'noopener,noreferrer');
+    window.open(url, "_blank", "noopener,noreferrer");
 
     void createOrder({
       customerName: name,
@@ -179,7 +204,7 @@ export const CartWidget: React.FC<CartWidgetProps> = ({
         unitPrice: item.unitPrice,
         quantity: item.quantity,
       })),
-      deliveryZone: 'San Felipe (entrega local)',
+      deliveryZone: "San Felipe (entrega local)",
       whatsappTargetNumber: targetPhoneE164,
     });
 
@@ -217,11 +242,21 @@ export const CartWidget: React.FC<CartWidgetProps> = ({
         }}
         style={{ top: `${floatTop}px` }}
         aria-label={`Abrir carrito (${totalItems} productos). Arrastra hacia arriba o abajo para mover el botón.`}
+        aria-describedby={showDragHint ? "cart-drag-hint" : undefined}
         title="Arrastra hacia arriba o abajo para mover"
-        className={`fixed right-4 z-40 flex h-14 w-14 touch-none items-center justify-center rounded-full bg-[#1b3b2b] text-[#ebebeb] shadow-xl select-none hover:bg-[#12291d] sm:right-6 ${
+        className={`fixed right-4 z-40 flex h-18 w-18 touch-none items-center justify-center rounded-full bg-[#1b3b2b] text-[#ebebeb] shadow-xl select-none hover:bg-[#12291d] sm:right-6 ${
           isDragging ? "cursor-grabbing" : "cursor-grab"
         }`}
       >
+        {showDragHint && (
+          <span
+            id="cart-drag-hint"
+            className="pointer-events-none absolute right-full top-1/2 mr-3 flex w-36 -translate-y-1/2 flex-col rounded-xl bg-[#1d1b18] px-3 py-2 text-left text-[11px] leading-snug text-[#ebebeb] shadow-lg"
+          >
+            <span className="font-semibold">Toca para abrir</span>
+            <span className="text-[#d4a359]">Arrastra para mover</span>
+          </span>
+        )}
         <span
           aria-hidden="true"
           className="pointer-events-none absolute -inset-1 rounded-full border-2 animate-borde-carrito"
@@ -229,7 +264,7 @@ export const CartWidget: React.FC<CartWidgetProps> = ({
 
         <svg
           viewBox="0 0 24 24"
-          className="h-6 w-6"
+          className="h-8 w-8"
           fill="none"
           stroke="currentColor"
           strokeWidth="1.8"
@@ -241,6 +276,18 @@ export const CartWidget: React.FC<CartWidgetProps> = ({
           />
           <circle cx="10" cy="20" r="1.4" fill="currentColor" stroke="none" />
           <circle cx="17" cy="20" r="1.4" fill="currentColor" stroke="none" />
+        </svg>
+        <svg
+          viewBox="0 0 16 16"
+          className="absolute bottom-1 h-4 w-4 text-[#d4a359]"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M8 2v12M5 5l3-3 3 3M5 11l3 3 3-3" />
         </svg>
         {totalItems > 0 && (
           <span className="absolute -top-1 -right-1 flex h-6 min-w-6 items-center justify-center rounded-full bg-[#8f1d22] px-1.5 text-xs font-bold text-[#ebebeb] tabular-nums">

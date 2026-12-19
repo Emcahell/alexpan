@@ -1,5 +1,4 @@
 export interface ContactPhone {
-  display: string;
   e164: string;
   label: string;
 }
@@ -21,12 +20,10 @@ export const BAKERY_CONFIG = {
   },
   phones: [
     {
-      display: "0412-1698315",
       e164: "584121698315",
       label: "WhatsApp Alternativo",
     },
     {
-      display: "0416-1372469",
       e164: "584161372469",
       label: "WhatsApp Principal",
     },

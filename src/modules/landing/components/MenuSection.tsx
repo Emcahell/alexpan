@@ -1,6 +1,7 @@
 import React, { useState, useSyncExternalStore } from 'react';
 import { BAKERY_CONFIG } from '../../../data/bakery';
 import { PRODUCTS } from '../../../data/products';
+import { WhatsAppIcon } from './WhatsAppIcon';
 import {
   addProductToCart,
   clearCart,
@@ -129,7 +130,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, onAddToCart }) => {
 
 export const MenuSection: React.FC = () => {
   const [activeCategory, setActiveCategory] = useState<ProductCategory>('all');
-  const [selectedPhoneE164, setSelectedPhoneE164] = useState<string>(BAKERY_CONFIG.phones[0].e164);
+  const [selectedPhoneE164, setSelectedPhoneE164] = useState<string>(BAKERY_CONFIG.phones[0]?.e164 ?? '');
   const cartItems = useSyncExternalStore(subscribeCart, getCartSnapshot, getServerCartSnapshot);
 
   const filteredProducts =
@@ -196,25 +197,35 @@ export const MenuSection: React.FC = () => {
           </div>
 
           {/* Selector de número de WhatsApp para pedidos */}
-          <div className="flex items-center gap-2 rounded-full border border-[#d8d4ce] bg-white px-3 py-1.5 text-xs">
-            <span className="font-medium text-[#5c5852]">Atención WhatsApp:</span>
-            {BAKERY_CONFIG.phones.map((phone) => {
-              const active = selectedPhoneE164 === phone.e164;
-              return (
-                <button
-                  key={phone.e164}
-                  type="button"
-                  onClick={() => setSelectedPhoneE164(phone.e164)}
-                  className={`cursor-pointer rounded-full px-2.5 py-1 font-semibold transition-colors ${
-                    active
-                      ? 'bg-[#1b3b2b] text-[#ebebeb]'
-                      : 'bg-[#ebebeb] text-[#5c5852] hover:text-[#1d1b18]'
-                  }`}
-                >
-                  {phone.display}
-                </button>
-              );
-            })}
+          <div className="flex w-full max-w-sm flex-col gap-2 rounded-2xl border border-[#d8d4ce] bg-white p-3 text-xs sm:w-auto sm:max-w-none sm:flex-row sm:items-center sm:rounded-full sm:px-4 sm:py-2">
+            <span className="flex items-center gap-2 font-medium text-[#5c5852]">
+              <WhatsAppIcon className="h-4 w-4 text-[#1b3b2b]" />
+              Atención WhatsApp:
+            </span>
+            <div
+              className="flex w-full gap-2 sm:w-auto"
+              role="group"
+              aria-label="Seleccionar WhatsApp para el pedido"
+            >
+              {BAKERY_CONFIG.phones.map((phone) => {
+                const active = selectedPhoneE164 === phone.e164;
+                return (
+                  <button
+                    key={phone.e164}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setSelectedPhoneE164(phone.e164)}
+                    className={`flex min-h-10 min-w-0 flex-1 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3 font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8f1d22] ${
+                      active
+                        ? 'bg-[#1b3b2b] text-[#ebebeb]'
+                        : 'bg-[#ebebeb] text-[#5c5852] hover:text-[#1d1b18]'
+                    }`}
+                  >
+                    {phone.label.replace(/^WhatsApp\s*/, '')}
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
 
