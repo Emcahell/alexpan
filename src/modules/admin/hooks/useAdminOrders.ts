@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Order, OrderStatus } from '../../../types/order';
+import { buildOrderReadyWhatsAppUrl } from '../../../lib/whatsapp';
 import { AdminSessionError } from '../services/auth';
 import { deleteOrder, fetchOrders, updateOrderStatus } from '../services/adminOrders';
 
@@ -23,12 +24,14 @@ export function useAdminOrders() {
   const [error, setError] = useState('');
   const [busyIds, setBusyIds] = useState<Set<string>>(new Set());
   const mountedRef = useRef(true);
+  const ordersRef = useRef<Order[]>([]);
 
   const load = useCallback(async (silent = false) => {
     if (!silent) setLoading(true);
     try {
       const list = await fetchOrders();
       if (!mountedRef.current) return;
+      ordersRef.current = list;
       setOrders(list);
       setError('');
     } catch (err) {
@@ -68,33 +71,55 @@ export function useAdminOrders() {
     });
   };
 
-  const changeStatus = useCallback(async (id: string, status: OrderStatus): Promise<boolean> => {
-    markBusy(id, true);
-    try {
-      await updateOrderStatus(id, status);
-      if (mountedRef.current) {
-        setOrders((prev) =>
-          prev.map((order) =>
-            order.id === id ? { ...order, status, updatedAt: new Date().toISOString() } : order,
-          ),
-        );
-        setError('');
+  const changeStatus = useCallback(
+    async (id: string, status: OrderStatus, whatsappWindow?: Window | null): Promise<boolean> => {
+      markBusy(id, true);
+      try {
+        await updateOrderStatus(id, status);
+        const order = ordersRef.current.find((item) => item.id === id);
+        if (mountedRef.current) {
+          const next = ordersRef.current.map((item) =>
+            item.id === id ? { ...item, status, updatedAt: new Date().toISOString() } : item,
+          );
+          ordersRef.current = next;
+          setOrders(next);
+          setError('');
+        }
+
+        // Al pasar a "Hecho", avisar al cliente por WhatsApp con el pedido listo.
+        if (status === 'hecho' && order) {
+          const url = buildOrderReadyWhatsAppUrl(order);
+          if (!url) {
+            whatsappWindow?.close();
+            setError('El pedido se marcó como hecho, pero el teléfono del cliente no es válido para WhatsApp.');
+          } else if (whatsappWindow && !whatsappWindow.closed) {
+            whatsappWindow.location.href = url;
+          } else {
+            window.location.assign(url);
+          }
+        } else {
+          whatsappWindow?.close();
+        }
+        return true;
+      } catch (err) {
+        whatsappWindow?.close();
+        if (mountedRef.current) handleError(err, setError);
+        return false;
+      } finally {
+        if (mountedRef.current) markBusy(id, false);
       }
-      return true;
-    } catch (err) {
-      if (mountedRef.current) handleError(err, setError);
-      return false;
-    } finally {
-      if (mountedRef.current) markBusy(id, false);
-    }
-  }, []);
+    },
+    [],
+  );
 
   const removeOrder = useCallback(async (id: string): Promise<boolean> => {
     markBusy(id, true);
     try {
       await deleteOrder(id);
       if (mountedRef.current) {
-        setOrders((prev) => prev.filter((order) => order.id !== id));
+        const next = ordersRef.current.filter((order) => order.id !== id);
+        ordersRef.current = next;
+        setOrders(next);
         setError('');
       }
       return true;

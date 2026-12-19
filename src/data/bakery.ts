@@ -10,6 +10,8 @@ export const BAKERY_CONFIG = {
     "Tradición que se saborea en cada rebanada. Pan de Jamón artesanal y dulces navideños 100% calidad, hechos con amor y jamón.",
   seasonAvailability: "Desde el 20 de diciembre",
   locationTag: "Pedidos en San Felipe - Entregas locales",
+  // Dirección exacta del local para el mensaje de "pedido listo". Si está vacía, se usa un texto genérico.
+  pickupAddress: "San Felipe, Urb. Prados del Norte, Av. 3 con calle 1 y 2",
   ctaHeadline: "HAZ TU PEDIDO!",
   qualityBadge: "100% calidad",
   motto: "Hecho con amor y jamón",

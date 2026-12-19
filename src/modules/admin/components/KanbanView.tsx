@@ -149,7 +149,10 @@ export const KanbanView: React.FC = () => {
                                 disabled={busy}
                                 onClick={(event) => {
                                   event.stopPropagation();
-                                  void changeStatus(order.id, next.status);
+                                  // Abrir la pestaña antes del await para que el navegador no la bloquee.
+                                  const whatsappWindow =
+                                    next.status === 'hecho' ? window.open('about:blank', '_blank') : null;
+                                  void changeStatus(order.id, next.status, whatsappWindow);
                                 }}
                                 className="min-w-0 flex-1 cursor-pointer truncate rounded-full bg-[#1b3b2b] px-3 py-2 text-[11px] font-bold tracking-wide text-[#ebebeb] uppercase transition-colors hover:bg-[#12291d] disabled:cursor-not-allowed disabled:opacity-50"
                               >
