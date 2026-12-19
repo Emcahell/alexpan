@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ADMIN_EMAIL, getAdminSession, signInAdmin } from '../services/auth';
+import { getAdminSession, signInAdmin } from '../services/auth';
 
 export const LoginForm: React.FC = () => {
   const [email, setEmail] = useState('');
@@ -70,7 +70,7 @@ export const LoginForm: React.FC = () => {
             type="email"
             value={email}
             onChange={(event) => setEmail(event.target.value)}
-            placeholder={ADMIN_EMAIL}
+            placeholder="correo@gmail.com"
             autoComplete="username"
             inputMode="email"
             className="rounded-xl border border-[#d8d4ce] bg-[#f7f6f4] px-3.5 py-2.5 text-sm font-normal text-[#1d1b18] placeholder:text-[#5c5852]/50 focus:border-[#1b3b2b] focus:bg-white focus:outline-none"

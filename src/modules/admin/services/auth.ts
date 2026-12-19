@@ -1,8 +1,6 @@
 import { getSupabaseConfig } from '../../../lib/supabase';
 import type { AdminUser } from '../../../types/order';
 
-export const ADMIN_EMAIL = 'emmanuelltowers@gmail.com';
-
 const SESSION_STORAGE_KEY = 'alexpan:admin-session';
 const EXPIRY_SAFETY_MS = 30_000;
 
@@ -144,9 +142,6 @@ export async function signInAdmin(email: string, password: string): Promise<Auth
   }
 
   const normalizedEmail = email.trim().toLowerCase();
-  if (normalizedEmail !== ADMIN_EMAIL) {
-    return { user: null, error: 'Este correo no tiene acceso al panel.' };
-  }
 
   try {
     const response = await fetch(`${supabase.url}/auth/v1/token?grant_type=password`, {
