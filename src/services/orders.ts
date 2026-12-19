@@ -1,86 +1,63 @@
 import { getSupabaseConfig } from '../lib/supabase';
-import { buildWhatsAppOrderUrl } from '../lib/whatsapp';
 import type { CreateOrderInput } from '../types/order';
 
-export interface OrderSubmissionResult {
-  whatsappUrl: string;
-  persistedToSupabase: boolean;
-  mode: 'supabase' | 'stub';
+export interface CreateOrderResult {
+  persisted: boolean;
+  orderId: string | null;
 }
 
 /**
- * Registra la intención de pedido para que aparezca en el futuro Panel Admin (Supabase)
- * y genera el enlace de WhatsApp sin bloquear nunca la redirección del cliente.
+ * Registra el pedido en Supabase (tabla orders + order_items) mediante la función
+ * RPC `create_order`. Si falla, el flujo de WhatsApp del cliente no se bloquea.
  */
-export async function submitOrderAndGetWhatsAppUrl(
-  input: CreateOrderInput,
-): Promise<OrderSubmissionResult> {
-  const whatsappUrl = buildWhatsAppOrderUrl({
-    productName: input.productName,
-    tierLabel: input.tierLabel,
-    quantity: input.quantity,
-    unitPrice: input.unitPrice,
-    customerName: input.customerName,
-    notes: input.notes,
-    targetPhoneE164: input.whatsappTargetNumber,
-  });
-
+export async function createOrder(input: CreateOrderInput): Promise<CreateOrderResult> {
   const supabase = getSupabaseConfig();
 
   if (!supabase.isConfigured) {
-    // Modo stub mientras se conectan las credenciales de Supabase en .env
     if (typeof window !== 'undefined') {
-      console.info('[Alex Pan · Order Stub]', {
-        ...input,
-        status: 'pendiente',
-        source: 'landing_whatsapp',
-      });
+      console.info('[Alex Pan · Order Stub]', { ...input, status: 'pendiente' });
     }
-    return {
-      whatsappUrl,
-      persistedToSupabase: false,
-      mode: 'stub',
-    };
+    return { persisted: false, orderId: null };
   }
 
   try {
-    const response = await fetch(`${supabase.url}/rest/v1/orders`, {
+    const response = await fetch(`${supabase.url}/rest/v1/rpc/create_order`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        apikey: supabase.anonKey,
-        Authorization: `Bearer ${supabase.anonKey}`,
-        Prefer: 'return=minimal',
+        apikey: supabase.publishableKey,
+        Authorization: `Bearer ${supabase.publishableKey}`,
       },
       body: JSON.stringify({
-        product_id: input.productId,
-        product_name: input.productName,
-        tier_label: input.tierLabel,
-        unit_price: input.unitPrice,
-        quantity: input.quantity,
-        total_estimated: input.totalEstimated,
-        customer_name: input.customerName ?? null,
-        customer_phone: input.customerPhone ?? null,
-        delivery_zone: input.deliveryZone,
-        notes: input.notes ?? null,
-        whatsapp_target_number: input.whatsappTargetNumber,
-        status: 'pendiente',
-        source: 'landing_whatsapp',
+        p_customer_name: input.customerName,
+        p_customer_phone: input.customerPhone,
+        p_items: input.items.map((item) => ({
+          productId: item.productId,
+          productName: item.productName,
+          tierLabel: item.tierLabel ?? null,
+          unitPrice: item.unitPrice,
+          quantity: item.quantity,
+        })),
+        p_delivery_zone: input.deliveryZone ?? 'San Felipe (entrega local)',
+        p_notes: input.notes ?? null,
+        p_whatsapp_target_number: input.whatsappTargetNumber ?? null,
       }),
       keepalive: true,
     });
 
+    if (!response.ok) {
+      const detail = await response.text().catch(() => '');
+      console.warn('[Alex Pan] No se pudo registrar el pedido en Supabase:', response.status, detail);
+      return { persisted: false, orderId: null };
+    }
+
+    const data: unknown = await response.json().catch(() => null);
     return {
-      whatsappUrl,
-      persistedToSupabase: response.ok,
-      mode: 'supabase',
+      persisted: true,
+      orderId: typeof data === 'string' ? data : null,
     };
   } catch (error) {
-    console.warn('[Alex Pan] No se pudo registrar en Supabase, continuando a WhatsApp:', error);
-    return {
-      whatsappUrl,
-      persistedToSupabase: false,
-      mode: 'supabase',
-    };
+    console.warn('[Alex Pan] No se pudo registrar el pedido en Supabase:', error);
+    return { persisted: false, orderId: null };
   }
 }

@@ -1,0 +1,8 @@
+---
+import Layout from "../../../layouts/Layout.astro";
+import { KanbanView } from "../../../modules/admin/components/KanbanView";
+---
+
+<Layout title="Pedidos | Alex Pan Admin">
+  <KanbanView client:only="react" />
+</Layout>
