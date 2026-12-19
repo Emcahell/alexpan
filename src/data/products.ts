@@ -22,16 +22,16 @@ export const PRODUCTS: Product[] = [
     tiers: [
       {
         id: 'unidad',
-        label: 'Unidad (1 a 4 panes)',
-        shortLabel: 'U: 7.5$',
+        label: 'Por unidad (1 a 4 panes)',
+        shortLabel: 'Por unidad',
         unitPrice: 7.5,
         minQuantity: 1,
         priceTag: '$7.50 c/u',
       },
       {
         id: 'mayor',
-        label: 'Mayor (5 o más unidades)',
-        shortLabel: 'M: 5$ (5+U)',
+        label: 'Al mayor (5 o más unidades)',
+        shortLabel: 'Al mayor (5+)',
         unitPrice: 5.0,
         minQuantity: 5,
         priceTag: '$5.00 c/u',

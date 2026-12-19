@@ -1,5 +1,6 @@
 import type { CartItem } from '../types/cart';
 import type { Product, ProductTier } from '../types/product';
+import { PRODUCTS } from '../data/products';
 
 export const CART_STORAGE_KEY = 'alexpan:cart-items';
 const CART_EVENT = 'alexpan:cart-change';
@@ -19,6 +20,42 @@ const isValidCartItem = (value: unknown): value is CartItem => {
   );
 };
 
+const getTierForQuantity = (product: Product, quantity: number): ProductTier => {
+  if (product.tiers.length <= 1) return product.tiers[0];
+  let selected = product.tiers[0];
+  for (const tier of product.tiers) {
+    if (quantity >= tier.minQuantity && tier.minQuantity >= selected.minQuantity) {
+      selected = tier;
+    }
+  }
+  return selected;
+};
+
+const applyTierForQuantity = (item: CartItem, quantity: number): CartItem => {
+  const product = PRODUCTS.find((p) => p.id === item.productId);
+  if (!product || product.tiers.length <= 1) {
+    return { ...item, quantity };
+  }
+  const tier = getTierForQuantity(product, quantity);
+  return {
+    ...item,
+    quantity,
+    tierLabel: tier.shortLabel,
+    unitPrice: tier.unitPrice,
+  };
+};
+
+const normalizeItems = (items: CartItem[]): CartItem[] => {
+  const merged = new Map<string, CartItem>();
+  for (const raw of items) {
+    const prev = merged.get(raw.productId);
+    const quantity = (prev?.quantity ?? 0) + raw.quantity;
+    const base = prev ?? raw;
+    merged.set(raw.productId, applyTierForQuantity({ ...base, key: raw.productId }, quantity));
+  }
+  return [...merged.values()];
+};
+
 const readStorage = (): CartItem[] => {
   try {
     const raw = window.localStorage.getItem(CART_STORAGE_KEY);
@@ -26,7 +63,8 @@ const readStorage = (): CartItem[] => {
     const parsed: unknown = JSON.parse(raw);
     if (!Array.isArray(parsed)) return EMPTY_CART;
     const valid = parsed.filter(isValidCartItem);
-    return valid.length > 0 ? valid : EMPTY_CART;
+    if (valid.length === 0) return EMPTY_CART;
+    return normalizeItems(valid);
   } catch {
     return EMPTY_CART;
   }
@@ -69,22 +107,30 @@ export const subscribeCart = (listener: () => void) => {
 };
 
 export const addProductToCart = (product: Product, tier: ProductTier) => {
-  const hasMultipleTiers = product.tiers.length > 1;
-  const key = hasMultipleTiers ? `${product.id}::${tier.id}` : product.id;
+  // Al elegir mayoreo (M) se agregan 5 panes de una vez; por unidad se agrega 1.
+  const addQuantity = Math.max(1, tier.minQuantity);
+  const key = product.id;
   const prev = getCartSnapshot();
   const existing = prev.find((item) => item.key === key);
   const next = existing
-    ? prev.map((item) => (item.key === key ? { ...item, quantity: item.quantity + 1 } : item))
+    ? prev.map((item) =>
+        item.key === key
+          ? applyTierForQuantity(item, item.quantity + addQuantity)
+          : item,
+      )
     : [
         ...prev,
-        {
-          key,
-          productId: product.id,
-          name: product.name,
-          tierLabel: hasMultipleTiers ? tier.shortLabel : undefined,
-          unitPrice: tier.unitPrice,
-          quantity: 1,
-        },
+        applyTierForQuantity(
+          {
+            key,
+            productId: product.id,
+            name: product.name,
+            tierLabel: product.tiers.length > 1 ? tier.shortLabel : undefined,
+            unitPrice: tier.unitPrice,
+            quantity: addQuantity,
+          },
+          addQuantity,
+        ),
       ];
   writeCart(next);
 };
@@ -92,7 +138,9 @@ export const addProductToCart = (product: Product, tier: ProductTier) => {
 export const incrementCartItem = (key: string) => {
   writeCart(
     getCartSnapshot().map((item) =>
-      item.key === key ? { ...item, quantity: item.quantity + 1 } : item,
+      item.key === key
+        ? applyTierForQuantity(item, item.quantity + 1)
+        : item,
     ),
   );
 };
@@ -100,7 +148,9 @@ export const incrementCartItem = (key: string) => {
 export const decrementCartItem = (key: string) => {
   writeCart(
     getCartSnapshot().map((item) =>
-      item.key === key ? { ...item, quantity: Math.max(1, item.quantity - 1) } : item,
+      item.key === key
+        ? applyTierForQuantity(item, Math.max(1, item.quantity - 1))
+        : item,
     ),
   );
 };
