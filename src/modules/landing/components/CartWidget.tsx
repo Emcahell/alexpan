@@ -32,6 +32,8 @@ export const CartWidget: React.FC<CartWidgetProps> = ({
   const [customerPhone, setCustomerPhone] = useState("");
   const [phoneTouched, setPhoneTouched] = useState(false);
   const [formError, setFormError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [checkoutAttempted, setCheckoutAttempted] = useState(false);
   const [floatTop, setFloatTop] = useState(96);
   const [floatTopLoaded, setFloatTopLoaded] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
@@ -42,6 +44,7 @@ export const CartWidget: React.FC<CartWidgetProps> = ({
     moved: boolean;
   } | null>(null);
   const suppressClickRef = useRef(false);
+  const submittingRef = useRef(false);
 
   const clampTop = (value: number) => {
     const max = Math.max(
@@ -159,11 +162,14 @@ export const CartWidget: React.FC<CartWidgetProps> = ({
   useEffect(() => {
     if (items.length === 0) {
       setShowForm(false);
+      setCheckoutAttempted(false);
     }
   }, [items.length]);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submittingRef.current || checkoutAttempted) return;
+
     const name = customerName.trim();
     // El campo solo acepta dígitos; se normaliza de nuevo por seguridad.
     const phone = customerPhone.replace(/\D/g, "");
@@ -179,42 +185,65 @@ export const CartWidget: React.FC<CartWidgetProps> = ({
     }
 
     setFormError("");
+    submittingRef.current = true;
+    setIsSubmitting(true);
 
-    const url = buildCartWhatsAppUrl({
-      items: items.map((item) => ({
-        name: item.name,
-        tierLabel: item.tierLabel,
-        quantity: item.quantity,
-        unitPrice: item.unitPrice,
-      })),
-      customerName: name,
-      targetPhoneE164,
-    });
+    let whatsappOpened = false;
+    try {
+      const url = buildCartWhatsAppUrl({
+        items: items.map((item) => ({
+          name: item.name,
+          tierLabel: item.tierLabel,
+          quantity: item.quantity,
+          unitPrice: item.unitPrice,
+        })),
+        customerName: name,
+        targetPhoneE164,
+      });
 
-    // Abrir WhatsApp primero (gesto directo del usuario) y guardar el pedido en Supabase en paralelo.
-    window.open(url, "_blank", "noopener,noreferrer");
+      // Abrir WhatsApp durante el gesto del usuario para evitar bloqueadores de ventanas emergentes.
+      window.open(url, "_blank", "noopener,noreferrer");
+      whatsappOpened = true;
+      setCheckoutAttempted(true);
 
-    void createOrder({
-      customerName: name,
-      customerPhone: phone,
-      items: items.map((item) => ({
-        productId: item.productId,
-        productName: item.name,
-        tierLabel: item.tierLabel ?? null,
-        unitPrice: item.unitPrice,
-        quantity: item.quantity,
-      })),
-      deliveryZone: "San Felipe (entrega local)",
-      whatsappTargetNumber: targetPhoneE164,
-    });
+      const result = await createOrder({
+        customerName: name,
+        customerPhone: phone,
+        items: items.map((item) => ({
+          productId: item.productId,
+          productName: item.name,
+          tierLabel: item.tierLabel ?? null,
+          unitPrice: item.unitPrice,
+          quantity: item.quantity,
+        })),
+        deliveryZone: "San Felipe (entrega local)",
+        whatsappTargetNumber: targetPhoneE164,
+      });
 
-    // El pedido ya se envió por WhatsApp: vaciar el carrito.
-    setCustomerName("");
-    setCustomerPhone("");
-    setPhoneTouched(false);
-    setShowForm(false);
-    setIsOpen(false);
-    onClear();
+      if (!result.persisted) {
+        setFormError(
+          "WhatsApp se abrió, pero no se pudo guardar el pedido en el panel. No lo envíes otra vez desde aquí para evitar duplicados.",
+        );
+        return;
+      }
+
+      setCustomerName("");
+      setCustomerPhone("");
+      setPhoneTouched(false);
+      setShowForm(false);
+      setIsOpen(false);
+      onClear();
+    } catch {
+      setFormError(
+        whatsappOpened
+          ? "WhatsApp se abrió, pero no se pudo guardar el pedido en el panel. No lo envíes otra vez desde aquí para evitar duplicados."
+          : "No se pudo preparar el enlace de WhatsApp. Revisa los datos e inténtalo de nuevo.",
+      );
+      if (whatsappOpened) setCheckoutAttempted(true);
+    } finally {
+      submittingRef.current = false;
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -360,9 +389,10 @@ export const CartWidget: React.FC<CartWidgetProps> = ({
                     <div className="inline-flex items-center rounded-full border border-[#d8d4ce] bg-white">
                       <button
                         type="button"
+                        disabled={isSubmitting}
                         onClick={() => onDecrement(item.key)}
                         aria-label={`Disminuir cantidad de ${item.name}`}
-                        className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-l-full text-base font-bold text-[#1d1b18] transition-colors hover:bg-[#ebebeb]"
+                        className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-l-full text-base font-bold text-[#1d1b18] transition-colors hover:bg-[#ebebeb] disabled:cursor-not-allowed disabled:opacity-40"
                       >
                         -
                       </button>
@@ -371,18 +401,20 @@ export const CartWidget: React.FC<CartWidgetProps> = ({
                       </span>
                       <button
                         type="button"
+                        disabled={isSubmitting}
                         onClick={() => onIncrement(item.key)}
                         aria-label={`Aumentar cantidad de ${item.name}`}
-                        className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-r-full text-base font-bold text-[#1d1b18] transition-colors hover:bg-[#ebebeb]"
+                        className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-r-full text-base font-bold text-[#1d1b18] transition-colors hover:bg-[#ebebeb] disabled:cursor-not-allowed disabled:opacity-40"
                       >
                         +
                       </button>
                     </div>
                     <button
                       type="button"
+                      disabled={isSubmitting}
                       onClick={() => onRemove(item.key)}
                       aria-label={`Quitar ${item.name} del carrito`}
-                      className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-[#5c5852] transition-colors hover:bg-[#ebebeb] hover:text-[#8f1d22]"
+                      className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-[#5c5852] transition-colors hover:bg-[#ebebeb] hover:text-[#8f1d22] disabled:cursor-not-allowed disabled:opacity-40"
                     >
                       <svg
                         viewBox="0 0 24 24"
@@ -468,29 +500,36 @@ export const CartWidget: React.FC<CartWidgetProps> = ({
                 </label>
               </div>
               {formError && (
-                <p className="mt-2 text-xs font-medium text-[#8f1d22]">
+                <p role="alert" className="mt-2 text-xs font-medium text-[#8f1d22]">
                   {formError}
                 </p>
               )}
               <div className="mt-4 flex flex-col gap-2">
                 <button
                   type="submit"
-                  disabled={!isPhoneValid}
+                  disabled={!isPhoneValid || isSubmitting || checkoutAttempted}
+                  aria-live="polite"
                   className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#1b3b2b] px-5 py-3 text-xs font-bold tracking-wide text-[#ebebeb] uppercase shadow-sm transition-all duration-300 hover:bg-[#8f1d22] active:scale-[0.99] disabled:cursor-not-allowed disabled:bg-[#5c5852]/45 disabled:hover:bg-[#5c5852]/45"
                 >
-                  <svg
-                    viewBox="0 0 24 24"
-                    className="h-4 w-4 shrink-0"
-                    fill="currentColor"
-                  >
-                    <path d="M12.04 2a9.9 9.9 0 0 0-8.57 14.86L2 22l5.28-1.38A9.92 9.92 0 1 0 12.04 2Zm5.79 14.08c-.24.68-1.41 1.3-1.95 1.38-.5.08-1.13.11-1.83-.11-.42-.14-.97-.32-1.67-.62-2.94-1.27-4.86-4.24-5.01-4.43-.15-.2-1.2-1.59-1.2-3.04 0-1.45.76-2.16 1.03-2.46.27-.3.59-.37.78-.37h.56c.18 0 .42-.07.66.5.24.59.83 2.04.9 2.19.08.15.13.32.02.52-.1.2-.15.32-.3.5-.15.17-.32.38-.45.51-.15.15-.31.32-.13.62.17.3.78 1.29 1.67 2.08 1.15 1.02 2.11 1.34 2.41 1.49.3.15.47.13.65-.08.18-.2.75-.87.95-1.17.2-.3.4-.25.67-.15.27.1 1.72.81 2.01.96.3.15.5.22.57.34.08.12.08.7-.16 1.38Z" />
-                  </svg>
-                  Enviar pedido por WhatsApp
+                  {isSubmitting ? (
+                    <>
+                      <span
+                        aria-hidden="true"
+                        className="h-4 w-4 animate-spin rounded-full border-2 border-[#ebebeb]/40 border-t-[#ebebeb]"
+                      />
+                      Guardando pedido…
+                    </>
+                  ) : checkoutAttempted ? (
+                    "Enlace de WhatsApp abierto"
+                  ) : (
+                    "Enviar pedido por WhatsApp"
+                  )}
                 </button>
                 <button
                   type="button"
+                  disabled={isSubmitting}
                   onClick={() => setShowForm(false)}
-                  className="w-full cursor-pointer rounded-full px-4 py-2 text-xs font-semibold text-[#5c5852] transition-colors hover:bg-[#ebebeb]"
+                  className="w-full cursor-pointer rounded-full px-4 py-2 text-xs font-semibold text-[#5c5852] transition-colors hover:bg-[#ebebeb] disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Volver al carrito
                 </button>
@@ -513,14 +552,15 @@ export const CartWidget: React.FC<CartWidgetProps> = ({
             {!showForm && (
               <button
                 type="button"
+                disabled={checkoutAttempted || isSubmitting}
                 onClick={() => {
                   setPhoneTouched(false);
                   setFormError("");
                   setShowForm(true);
                 }}
-                className="mt-4 flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#1b3b2b] px-5 py-3 text-xs font-bold tracking-wide text-[#ebebeb] uppercase shadow-sm transition-all duration-300 hover:bg-[#8f1d22] active:scale-[0.99]"
+                className="mt-4 flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#1b3b2b] px-5 py-3 text-xs font-bold tracking-wide text-[#ebebeb] uppercase shadow-sm transition-all duration-300 hover:bg-[#8f1d22] active:scale-[0.99] disabled:cursor-not-allowed disabled:bg-[#5c5852]/45"
               >
-                Pedir por WhatsApp
+                {checkoutAttempted ? "Pedido ya iniciado" : "Pedir por WhatsApp"}
               </button>
             )}
           </div>

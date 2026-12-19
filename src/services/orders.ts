@@ -15,7 +15,7 @@ export async function createOrder(input: CreateOrderInput): Promise<CreateOrderR
 
   if (!supabase.isConfigured) {
     if (typeof window !== 'undefined') {
-      console.info('[Alex Pan · Order Stub]', { ...input, status: 'pendiente' });
+      console.info('[Alex Pan] Supabase no está configurado; el pedido no se guardó.');
     }
     return { persisted: false, orderId: null };
   }

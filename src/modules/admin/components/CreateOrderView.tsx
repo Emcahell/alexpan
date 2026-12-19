@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { PRODUCTS } from '../../../data/products';
 import { AdminSessionError } from '../services/auth';
 import { createManualOrder } from '../services/adminOrders';
@@ -69,6 +69,7 @@ export const CreateOrderView: React.FC = () => {
   const [items, setItems] = useState<DraftItem[]>(() => [makeDraftItem(CATALOG_OPTIONS[0])]);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
+  const savingRef = useRef(false);
 
   const total = useMemo(
     () =>
@@ -125,6 +126,7 @@ export const CreateOrderView: React.FC = () => {
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
+    if (savingRef.current) return;
     const name = customerName.trim();
     const phone = customerPhone.trim();
 
@@ -172,6 +174,7 @@ export const CreateOrderView: React.FC = () => {
     }
 
     setError('');
+    savingRef.current = true;
     setSaving(true);
     try {
       const orderId = await createManualOrder({
@@ -189,6 +192,8 @@ export const CreateOrderView: React.FC = () => {
       }
       setError(err instanceof Error ? err.message : 'No se pudo crear el pedido.');
       setSaving(false);
+    } finally {
+      savingRef.current = false;
     }
   };
 
@@ -399,7 +404,17 @@ export const CreateOrderView: React.FC = () => {
             disabled={saving}
             className="inline-flex cursor-pointer items-center justify-center rounded-full bg-[#1b3b2b] px-6 py-2.5 text-xs font-bold tracking-wide text-[#ebebeb] uppercase transition-colors hover:bg-[#12291d] disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {saving ? 'Guardando…' : 'Crear pedido'}
+            {saving ? (
+              <>
+                <span
+                  aria-hidden="true"
+                  className="mr-2 inline-block h-3.5 w-3.5 animate-spin rounded-full border-2 border-[#ebebeb]/40 border-t-[#ebebeb] align-[-2px]"
+                />
+                Guardando…
+              </>
+            ) : (
+              'Crear pedido'
+            )}
           </button>
         </div>
       </form>

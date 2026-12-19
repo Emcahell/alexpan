@@ -125,24 +125,55 @@ declare
   v_item jsonb;
   v_customer_name text;
   v_customer_phone text;
+  v_phone_digits text;
   v_product_name text;
   v_quantity integer;
   v_unit_price numeric(10, 2);
   v_line_total numeric(10, 2);
 begin
+  if auth.uid() is not null and not public.is_admin() then
+    raise exception 'No tienes permiso para crear pedidos';
+  end if;
+
   v_customer_name := btrim(coalesce(p_customer_name, ''));
   v_customer_phone := btrim(coalesce(p_customer_phone, ''));
 
   if v_customer_name = '' then
     raise exception 'El nombre del cliente es obligatorio';
   end if;
+  if char_length(v_customer_name) > 100 then
+    raise exception 'El nombre del cliente no puede superar 100 caracteres';
+  end if;
 
   if v_customer_phone = '' then
     raise exception 'El teléfono del cliente es obligatorio';
   end if;
+  if v_customer_phone !~ '^[0-9+(). -]+$' then
+    raise exception 'El teléfono del cliente contiene caracteres inválidos';
+  end if;
+  v_phone_digits := regexp_replace(v_customer_phone, '[^0-9]', '', 'g');
+  if char_length(v_phone_digits) < 7 or char_length(v_phone_digits) > 20 then
+    raise exception 'El teléfono del cliente debe contener entre 7 y 20 dígitos';
+  end if;
 
-  if p_items is null or jsonb_typeof(p_items) <> 'array' or jsonb_array_length(p_items) = 0 then
+  if p_items is null or jsonb_typeof(p_items) <> 'array' then
     raise exception 'El pedido debe tener al menos un producto';
+  end if;
+  if jsonb_array_length(p_items) = 0 then
+    raise exception 'El pedido debe tener al menos un producto';
+  end if;
+  if jsonb_array_length(p_items) > 30 then
+    raise exception 'El pedido no puede contener más de 30 productos';
+  end if;
+  if p_delivery_zone is not null and char_length(p_delivery_zone) > 120 then
+    raise exception 'La zona de entrega no puede superar 120 caracteres';
+  end if;
+  if p_notes is not null and char_length(p_notes) > 1000 then
+    raise exception 'Las notas no pueden superar 1000 caracteres';
+  end if;
+  if p_whatsapp_target_number is not null
+    and p_whatsapp_target_number !~ '^[0-9]{10,15}$' then
+    raise exception 'El número de WhatsApp de destino no es válido';
   end if;
 
   insert into public.orders (
@@ -160,18 +191,43 @@ begin
   );
 
   for v_item in select value from jsonb_array_elements(p_items) loop
+    if jsonb_typeof(v_item) <> 'object' then
+      raise exception 'Cada producto del pedido debe ser un objeto válido';
+    end if;
+
     v_product_name := btrim(coalesce(v_item ->> 'productName', ''));
-    v_quantity := coalesce((v_item ->> 'quantity')::integer, 0);
-    v_unit_price := coalesce((v_item ->> 'unitPrice')::numeric, 0);
 
     if v_product_name = '' then
       raise exception 'Producto sin nombre';
     end if;
+    if char_length(v_product_name) > 120 then
+      raise exception 'El nombre del producto no puede superar 120 caracteres';
+    end if;
+    if char_length(coalesce(v_item ->> 'productId', '')) > 80
+      or char_length(coalesce(v_item ->> 'tierLabel', '')) > 100 then
+      raise exception 'Los datos del producto superan el tamaño permitido';
+    end if;
+
+    if coalesce(v_item ->> 'quantity', '') !~ '^[0-9]{1,5}$' then
+      raise exception 'La cantidad del producto no es válida';
+    end if;
+    v_quantity := (v_item ->> 'quantity')::integer;
     if v_quantity <= 0 then
       raise exception 'Cantidad inválida';
     end if;
+    if v_quantity > 10000 then
+      raise exception 'La cantidad por producto no puede superar 10000';
+    end if;
+
+    if coalesce(v_item ->> 'unitPrice', '') !~ '^[0-9]{1,6}([.][0-9]{1,2})?$' then
+      raise exception 'El precio del producto no es válido';
+    end if;
+    v_unit_price := (v_item ->> 'unitPrice')::numeric;
     if v_unit_price < 0 then
       raise exception 'Precio inválido';
+    end if;
+    if v_unit_price > 100000 then
+      raise exception 'El precio por producto supera el máximo permitido';
     end if;
 
     v_line_total := round(v_unit_price * v_quantity, 2);
@@ -190,6 +246,9 @@ begin
     );
 
     v_total := v_total + v_line_total;
+    if v_total > 1000000 then
+      raise exception 'El total del pedido supera el máximo permitido';
+    end if;
   end loop;
 
   update public.orders set total = v_total where id = v_order_id;
