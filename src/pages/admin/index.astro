@@ -1,10 +1,8 @@
 ---
 import Layout from "../../layouts/Layout.astro";
-import { OrdersPanelShell } from "../../modules/admin/components/OrdersPanelShell";
+import { DashboardView } from "../../modules/admin/components/DashboardView";
 ---
 
-<Layout title="Panel de Administración | Alex Pan">
-  <main class="min-h-screen bg-[#ebebeb] px-5 py-12">
-    <OrdersPanelShell client:load />
-  </main>
+<Layout title="Dashboard | Alex Pan Admin">
+  <DashboardView client:only="react" />
 </Layout>

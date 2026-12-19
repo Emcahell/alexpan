@@ -1,0 +1,8 @@
+---
+import Layout from "../../../layouts/Layout.astro";
+import { CreateOrderView } from "../../../modules/admin/components/CreateOrderView";
+---
+
+<Layout title="Crear pedido | Alex Pan Admin">
+  <CreateOrderView client:only="react" />
+</Layout>
