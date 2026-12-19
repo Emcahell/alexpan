@@ -38,6 +38,7 @@ export const CartWidget: React.FC<CartWidgetProps> = ({
     startTop: number;
     moved: boolean;
   } | null>(null);
+  const suppressClickRef = useRef(false);
 
   const clampTop = (value: number) => {
     const max = Math.max(
@@ -83,6 +84,7 @@ export const CartWidget: React.FC<CartWidgetProps> = ({
   const handlePointerDown = (e: React.PointerEvent<HTMLButtonElement>) => {
     if (e.button !== 0 && e.pointerType === "mouse") return;
     e.currentTarget.setPointerCapture(e.pointerId);
+    suppressClickRef.current = false;
     dragRef.current = { startY: e.clientY, startTop: floatTop, moved: false };
     setIsDragging(true);
   };
@@ -91,18 +93,19 @@ export const CartWidget: React.FC<CartWidgetProps> = ({
     const drag = dragRef.current;
     if (!drag) return;
     const dy = e.clientY - drag.startY;
-    if (Math.abs(dy) > 4) drag.moved = true;
+    if (Math.abs(dy) > 4) {
+      drag.moved = true;
+      suppressClickRef.current = true;
+    }
     if (drag.moved) setFloatTop(clampTop(drag.startTop + dy));
   };
 
   const handlePointerUp = (e: React.PointerEvent<HTMLButtonElement>) => {
-    const drag = dragRef.current;
     dragRef.current = null;
     setIsDragging(false);
     if (e.currentTarget.hasPointerCapture(e.pointerId)) {
       e.currentTarget.releasePointerCapture(e.pointerId);
     }
-    if (drag && !drag.moved) setIsOpen(true);
   };
 
   const handlePointerCancel = () => {
@@ -198,6 +201,14 @@ export const CartWidget: React.FC<CartWidgetProps> = ({
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerCancel}
+        onClick={() => {
+          if (suppressClickRef.current) {
+            suppressClickRef.current = false;
+            return;
+          }
+          setIsOpen(true);
+        }}
+        onContextMenu={(e) => e.preventDefault()}
         onKeyDown={(e) => {
           if (e.key === "Enter" || e.key === " ") {
             e.preventDefault();
