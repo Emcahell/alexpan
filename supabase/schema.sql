@@ -59,7 +59,7 @@ returns boolean
 language sql
 stable
 as $$
-  select coalesce(auth.jwt() ->> 'email', '') = 'emmanuelltowers@gmail.com';
+  select coalesce(auth.jwt() ->> 'email', '') = 'alexpan@gmail.com';
 $$;
 
 -- Seguridad a nivel de fila

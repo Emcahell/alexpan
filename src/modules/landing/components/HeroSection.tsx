@@ -26,6 +26,10 @@ export const HeroSection: React.FC = () => {
   const [isPaused, setIsPaused] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [heroJustAdded, setHeroJustAdded] = useState(false);
+  const [selectedTierId, setSelectedTierId] = useState('unidad');
+  const selectedPanTier =
+    PAN_DE_JAMON.tiers.find((tier) => tier.id === selectedTierId) ??
+    PAN_DE_JAMON_UNIT;
 
   const activeIndex = trackIndex % TOTAL_SLIDES;
   const prevIndex = (activeIndex - 1 + TOTAL_SLIDES) % TOTAL_SLIDES;
@@ -77,7 +81,7 @@ export const HeroSection: React.FC = () => {
   }, [isPaused, goNext]);
 
   const handleHeroAddToCart = () => {
-    addProductToCart(PAN_DE_JAMON, PAN_DE_JAMON_UNIT);
+    addProductToCart(PAN_DE_JAMON, selectedPanTier);
     setHeroJustAdded(true);
     window.setTimeout(() => setHeroJustAdded(false), 1800);
   };
@@ -438,6 +442,26 @@ export const HeroSection: React.FC = () => {
                 <p className="mt-0.5 text-[11px] text-[#ebebeb]/85 sm:text-xs">
                   Unidad ${PAN_DE_JAMON_UNIT.unitPrice.toFixed(2)} · Mayor ${(PAN_DE_JAMON.tiers[1]?.unitPrice ?? PAN_DE_JAMON_UNIT.unitPrice).toFixed(2)} desde 5U
                 </p>
+                <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                  {PAN_DE_JAMON.tiers.map((tier) => {
+                    const isSelected = selectedPanTier.id === tier.id;
+                    return (
+                      <button
+                        key={tier.id}
+                        type="button"
+                        onClick={() => setSelectedTierId(tier.id)}
+                        aria-pressed={isSelected}
+                        className={`cursor-pointer rounded-full px-2.5 py-1 text-[10px] font-semibold transition-colors ${
+                          isSelected
+                            ? 'bg-[#d4a359] text-[#1d1b18]'
+                            : 'bg-[#ebebeb]/15 text-[#ebebeb] hover:bg-[#ebebeb]/25'
+                        }`}
+                      >
+                        {tier.shortLabel}
+                      </button>
+                    );
+                  })}
+                </div>
                 <div className="mt-2 flex flex-wrap items-center gap-2">
                   <button
                     type="button"
@@ -457,7 +481,13 @@ export const HeroSection: React.FC = () => {
                       <circle cx="10" cy="20" r="1.4" fill="currentColor" stroke="none" />
                       <circle cx="17" cy="20" r="1.4" fill="currentColor" stroke="none" />
                     </svg>
-                    <span>{heroJustAdded ? 'Agregado al carrito' : 'Agregar al carrito'}</span>
+                    <span>
+                      {heroJustAdded
+                        ? 'Agregado al carrito'
+                        : selectedPanTier.minQuantity > 1
+                          ? `Agregar ${selectedPanTier.minQuantity} al carrito`
+                          : 'Agregar al carrito'}
+                    </span>
                   </button>
                   <a
                     href="#menu"
