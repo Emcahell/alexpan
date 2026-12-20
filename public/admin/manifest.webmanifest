@@ -1,0 +1,26 @@
+{
+  "id": "/admin/",
+  "name": "Alex Pan · Panel Admin",
+  "short_name": "Alex Pan Admin",
+  "description": "Panel administrativo para gestionar los pedidos de Alex Pan.",
+  "lang": "es",
+  "start_url": "/admin/login",
+  "scope": "/admin/",
+  "display": "standalone",
+  "background_color": "#ebebeb",
+  "theme_color": "#1b3b2b",
+  "icons": [
+    {
+      "src": "/admin/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/admin/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

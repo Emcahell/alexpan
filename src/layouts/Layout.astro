@@ -10,6 +10,7 @@ const {
     title = "Alex Pan | Pan de Jamón y Dulces Navideños en San Felipe",
     description = "Tu navidad empieza con Alex Pan. Pan de Jamón artesanal (U: 7.5$, M: 5$ a partir de 5U) y dulces navideños desde el 20 de diciembre. Pedidos en San Felipe - Entregas locales.",
 } = Astro.props;
+const isAdminRoute = Astro.url.pathname.startsWith("/admin");
 ---
 
 <!doctype html>
@@ -19,6 +20,15 @@ const {
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <link rel="icon" type="image/svg+xml" href="/favicon.ico" />
         <link rel="icon" href="/favicon.ico" />
+        {isAdminRoute && (
+            <>
+                <link rel="manifest" href="/admin/manifest.webmanifest" />
+                <meta name="theme-color" content="#1b3b2b" />
+                <meta name="apple-mobile-web-app-capable" content="yes" />
+                <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+                <link rel="apple-touch-icon" href="/admin/icons/icon-192.png" />
+            </>
+        )}
         <meta name="generator" content={Astro.generator} />
         <meta name="description" content={description} />
         <title>{title}</title>
@@ -35,6 +45,14 @@ const {
         <slot />
 
         <script>
+            if (window.location.pathname.startsWith("/admin") && "serviceWorker" in navigator) {
+                navigator.serviceWorker
+                    .register("/admin/sw.js", { scope: "/admin/" })
+                    .catch((error) => {
+                        console.error("No se pudo registrar la PWA del panel:", error);
+                    });
+            }
+
             // Observador ligero para activar transiciones suaves de aparición al hacer scroll
             const revealTargets = document.querySelectorAll("[data-reveal]");
             if ("IntersectionObserver" in window && revealTargets.length > 0) {
