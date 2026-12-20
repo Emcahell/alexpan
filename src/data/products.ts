@@ -221,7 +221,7 @@ export const PRODUCTS: Product[] = [
     name: "Pan Sobado",
     category: "pan",
     categoryLabel: "Pan",
-    displayPrice: "$1 - (3U)",
+    displayPrice: "$1.20 - (3U)",
     description:
       "Pan sobado tradicional, crujiente por fuera y suave por dentro. Recién salido del horno (Paquete 3 unidades).",
     image: "/images/pan-sobado-4.jpeg",
@@ -230,10 +230,10 @@ export const PRODUCTS: Product[] = [
       {
         id: "estandar",
         label: "unidad",
-        shortLabel: "$1",
-        unitPrice: 1,
+        shortLabel: "$1.20",
+        unitPrice: 1.2,
         minQuantity: 1,
-        priceTag: "$1 c/u",
+        priceTag: "$1.20 c/u",
       },
     ],
   },
