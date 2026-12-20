@@ -22,12 +22,12 @@ export const BAKERY_CONFIG = {
   },
   phones: [
     {
-      e164: "584121698315",
-      label: "WhatsApp Alternativo",
-    },
-    {
       e164: "584161372469",
       label: "WhatsApp Principal",
+    },
+    {
+      e164: "584121698315",
+      label: "WhatsApp Alternativo",
     },
   ] satisfies ContactPhone[],
 } as const;
